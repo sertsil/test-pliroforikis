@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Τεστ Πληροφορικής Γ Λυκείου</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2f3;
+    margin: 0;
+    padding: 10px;
+}
+.container {
+    background: white;
+    max-width: 900px;
+    margin: auto;
+    padding: 15px;
+    border-radius: 10px;
+}
+h1 {
+    text-align: center;
+}
+.question {
+    margin-bottom: 20px;
+}
+button {
+    width: 100%;
+    padding: 12px;
+    font-size: 18px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #0077cc;
+    color: white;
+}
+button:hover {
+    background: #005fa3;
+}
+input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    font-size: 16px;
+}
+.correct { color: green; }
+.wrong { color: red; }
+
+@media (max-width: 600px) {
+    body {
+        padding: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>📘 Τεστ Πληροφορικής Γ Λυκείου</h1>
+
+<div id="quiz"></div>
+
+<button onclick="submitQuiz()">Υποβολή</button>
+<button onclick="newQuiz()">🔄 Νέο Τεστ</button>
+
+<div id="results"></div>
+</div>
+
+<script>
+const questionBank = [
+    {
+        type: "tf",
+        text: "Ο αλγόριθμος πρέπει να έχει περατό αριθμό βημάτων.",
+        answer: "Σ"
+    },
+    {
+        type: "tf",
+        text: "Η RAM είναι μόνιμη μνήμη.",
+        answer: "Λ"
+    },
+    {
+        type: "fill",
+        text: "Η δομή επανάληψης με γνωστό πλήθος επαναλήψεων είναι η ____.",
+        answer: "ΓΙΑ"
+    },
+    {
+        type: "fill",
+        text: "Η εντολή εξόδου δεδομένων στη ΓΛΩΣΣΑ είναι η ____.",
+        answer: "ΓΡΑΨΕ"
+    },
+    {
+        type: "mc",
+        text: "Ποια είναι δομή επιλογής;",
+        options: ["ΑΝ", "ΟΣΟ", "ΓΙΑ"],
+        answer: "ΑΝ"
+    },
+    {
+        type: "mc",
+        text: "Πότε εκτελείται η ΟΣΟ;",
+        options: [
+            "Όταν η συνθήκη είναι αληθής",
+            "Μία φορά πάντα",
+            "Όταν η συνθήκη είναι ψευδής"
+        ],
+        answer: "Όταν η συνθήκη είναι αληθής"
+    }
+];
+
+let questions = [];
+
+function shuffle(arr) {
+    return arr.sort(() => Math.random() - 0.5);
+}
+
+function loadQuiz() {
+    document.getElementById("quiz").innerHTML = "";
+    document.getElementById("results").innerHTML = "";
+    questions = shuffle([...questionBank]).slice(0, 5);
+
+    const quizDiv = document.getElementById("quiz");
+
+    questions.forEach((q, i) => {
+        let html = `<div class="question"><b>${i+1}. ${q.text}</b><br>`;
+
+        if (q.type === "tf") {
+            html += `
+            <label><input type="radio" name="q${i}" value="Σ"> Σωστό</label><br>
+            <label><input type="radio" name="q${i}" value="Λ"> Λάθος</label>
+            `;
+        }
+
+        if (q.type === "fill") {
+            html += `<input type="text" name="q${i}">`;
+        }
+
+        if (q.type === "mc") {
+            shuffle(q.options);
+            q.options.forEach(opt => {
+                html += `<br><label><input type="radio" name="q${i}" value="${opt}"> ${opt}</label>`;
+            });
+        }
+
+        html += "</div>";
+        quizDiv.innerHTML += html;
+    });
+}
+
+function submitQuiz() {
+    let score = 0;
+    let output = "<h2>📊 Αποτελέσματα</h2>";
+
+    questions.forEach((q, i) => {
+        let userAnswer = "";
+        const inputs = document.getElementsByName(`q${i}`);
+
+        inputs.forEach(inp => {
+            if (inp.type === "text") userAnswer = inp.value.trim();
+            if (inp.checked) userAnswer = inp.value;
+        });
+
+        if (userAnswer.toUpperCase() === q.answer.toUpperCase()) {
+            score++;
+            output += `<p class="correct">✔ ${q.text}</p>`;
+        } else {
+            output += `<p class="wrong">✘ ${q.text}<br>
+            Δική σου απάντηση: ${userAnswer || "—"}<br>
+            Σωστή απάντηση: ${q.answer}</p>`;
+        }
+    });
+
+    output += `<h3>Σκορ: ${score} / ${questions.length}</h3>`;
+    document.getElementById("results").innerHTML = output;
+}
+
+function newQuiz() {
+    loadQuiz();
+}
+
+loadQuiz();
+</script>
+
+</body>
+</html>
